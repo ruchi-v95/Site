@@ -476,8 +476,14 @@ main.play-page.talking .p-home {
 }
 
 /* 메인 아래 소개·자주 묻는 질문 (검색엔진과 처음 온 사람을 위한 본문). 대화가 시작되면 숨긴다 */
-.home-info { margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.7; word-break: keep-all; }
-.home-info h2 { font-size: 17px; margin: 0 0 8px; }
+/* 평소엔 한 줄로 접혀 있고, 누르면 펼쳐진다 (접혀 있어도 검색엔진은 본문을 읽는다) */
+.home-info { margin: 24px 0 4px; font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.home-info summary { list-style: none; cursor: pointer; text-align: center; color: var(--muted); padding: 8px 0; }
+.home-info summary::-webkit-details-marker { display: none; }
+.home-info summary h2 { display: inline; font-size: 13px; font-weight: 600; margin: 0; }
+.home-info summary::after { content: " ▾"; font-size: 11px; }
+.home-info[open] summary::after { content: " ▴"; }
+.home-info[open] summary { margin-bottom: 8px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .home-info h3 { font-size: 15px; margin: 20px 0 6px; }
 .home-info p { margin: 0 0 8px; color: var(--muted); }
 .home-info p b { color: var(--fg); }

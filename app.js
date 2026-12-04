@@ -79,6 +79,19 @@
     갈비: ["갈비"], 양꼬치: ["양꼬치", "양고기"], 짬뽕: ["짬뽕", "중식", "중국"], 샐러드: ["샐러드", "포케"],
     샌드위치: ["샌드위치", "서브웨이", "토스트"], 포케: ["포케", "샐러드"], 닭발: ["닭발"],
     족발: ["족발"], 보쌈: ["보쌈", "족발"], 순대: ["순대", "분식"], 곱창: ["곱창", "막창"], 우동: ["우동"],
+    // 중국집 메뉴: 가게 이름에 메뉴가 없어도 카카오 분류가 중식이면 판다
+    짜장면: ["짜장", "자장", "중식", "중국"], 자장면: ["짜장", "자장", "중식", "중국"], 짜장: ["짜장", "자장", "중식", "중국"],
+    탕수육: ["탕수육", "중식", "중국"], 볶음밥: ["볶음밥", "중식", "중국"], 마파두부: ["마파", "중식", "중국"],
+    깐풍기: ["깐풍", "중식", "중국"], 유린기: ["유린기", "중식", "중국"], 군만두: ["만두", "중식", "중국"],
+  };
+  // 이 메뉴는 이 분류의 가게를 먼저 보여준다 (예: 짜장면은 이름에 "짜장"이 들어간 분식집보다 중식당 먼저)
+  const PREFER = { 짜장면: "중식", 자장면: "중식", 짜장: "중식", 짬뽕: "중식", 탕수육: "중식", 볶음밥: "중식", 마파두부: "중식", 깐풍기: "중식", 유린기: "중식", 군만두: "중식" };
+  // strict: 그 분류 가게가 하나도 없으면 빈 목록 (동네 인기 가게에 없으면 카카오 검색으로 넘어가도록)
+  const preferred = (list, query, strict = false) => {
+    const want = PREFER[query];
+    if (!want) return list;
+    const best = list.filter((p) => (p.category_name || "").includes(want));
+    return best.length || strict ? best : list;
   };
 
   const $ = (s) => document.querySelector(s);
@@ -729,7 +742,7 @@
     return { mode: "food", queries: [text.slice(0, 20)], fallback: SITUATIONS[timeSlot()] };
   }
 
-  function allFoods() { return [...new Set(Object.values(SITUATIONS).flat())]; }
+  function allFoods() { return [...new Set([...Object.values(SITUATIONS).flat(), ...Object.keys(PREFER)])]; }
 
   function shuffle(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
@@ -892,7 +905,7 @@
   // 카카오 정확도순(많이 찾는 가게가 앞) 결과 앞쪽에서 아직 안 보여준 곳을 무작위로 하나. 다 보여줬으면 다음 페이지.
   async function nextPlace(ctx, query, here) {
     // 동네에서 리뷰 많은 집(네이버)이 반경 안에 있으면 그중에서 먼저 뽑는다
-    const hot = (await popularPlaces(query, here)).filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && matches(p, query));
+    const hot = preferred((await popularPlaces(query, here)).filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && matches(p, query)), query, true);
     if (hot.length) {
       const p = hot[Math.floor(Math.random() * hot.length)];
       ctx.shown.add(p.id);
@@ -904,7 +917,7 @@
     while (page <= MAX_PAGE) {
       const { places, end, failed } = await searchPlaces(query, here, page);
       if (failed) { ctx.failed = true; return null; }
-      const fresh = places.filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && (p.demo || matches(p, query)));
+      const fresh = preferred(places.filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && (p.demo || matches(p, query))), query);
       if (fresh.length) {
         const near = fresh.slice(0, 5);
         ctx.pool = fresh.slice(0, 8).map((q) => q.place_name);

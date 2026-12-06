@@ -95,6 +95,8 @@
   };
   // 이 메뉴는 이 분류의 가게를 먼저 보여준다 (예: 짜장면은 이름에 "짜장"이 들어간 분식집보다 중식당 먼저)
   const PREFER = { 짜장면: "중식", 자장면: "중식", 짜장: "중식", 짬뽕: "중식", 탕수육: "중식", 볶음밥: "중식", 마파두부: "중식", 깐풍기: "중식", 유린기: "중식", 군만두: "중식" };
+  // 한식·일식처럼 큰 분류까지 인정하는 메뉴
+  const BROAD = new Set(Object.keys(ALIASES).filter((k) => ALIASES[k].some((t) => ["한식", "중식", "일식", "양식"].includes(t)) && !PREFER[k]));
   // strict: 그 분류 가게가 하나도 없으면 빈 목록 (동네 인기 가게에 없으면 카카오 검색으로 넘어가도록)
   const preferred = (list, query, strict = false) => {
     const want = PREFER[query];
@@ -103,10 +105,11 @@
     return best.length || strict ? best : list;
   };
   // 이름이나 분류에 메뉴 이름이 그대로 들어간 가게를 앞으로 (예: 제육볶음은 그냥 한식집보다 "제육" 가게 먼저)
-  const direct = (list, query) => {
+  // 그런 가게가 하나라도 있으면 그 가게들만 고른다. strict면 없을 때 빈 목록 (분류로만 맞는 가게는 카카오 검색에서 고르도록)
+  const direct = (list, query, strict = false) => {
     const w = (ALIASES[query] || [query])[0].replace(/\s/g, "");
-    const has = (p) => `${p.place_name || ""} ${p.category_name || ""}`.replace(/\s/g, "").includes(w);
-    return [...list.filter(has), ...list.filter((p) => !has(p))];
+    const best = list.filter((p) => `${p.place_name || ""} ${p.category_name || ""}`.replace(/\s/g, "").includes(w));
+    return best.length || strict ? best : list;
   };
 
   const $ = (s) => document.querySelector(s);
@@ -923,7 +926,8 @@
   // 카카오 정확도순(많이 찾는 가게가 앞) 결과 앞쪽에서 아직 안 보여준 곳을 무작위로 하나. 다 보여줬으면 다음 페이지.
   async function nextPlace(ctx, query, here) {
     // 동네에서 리뷰 많은 집(네이버)이 반경 안에 있으면 그중에서 먼저 뽑는다
-    const hot = preferred((await popularPlaces(query, here)).filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && matches(p, query)), query, true);
+    let hot = preferred((await popularPlaces(query, here)).filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && matches(p, query)), query, true);
+    if (BROAD.has(query)) hot = direct(hot, query, true); // 제육볶음 인기 가게에 갈빗집이 끼지 않도록
     if (hot.length) {
       const p = hot[Math.floor(Math.random() * hot.length)];
       ctx.shown.add(p.id);

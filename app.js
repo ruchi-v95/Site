@@ -71,10 +71,10 @@
     파전: ["파전", "전집", "빈대떡", "부침"], 수제비: ["수제비", "칼국수"], 샤브샤브: ["샤브"],
     막국수: ["막국수", "메밀"], 콩국수: ["콩국수"], 물회: ["물회", "횟집"], 밀면: ["밀면", "냉면"],
     // 상황 버튼 메뉴: 가게 이름이나 카카오 분류에 흔히 쓰이는 말
-    국밥: ["국밥", "해장국", "설렁탕", "곰탕", "순대국"], 김치찌개: ["김치찌개", "찌개", "김치찜"],
-    돈까스: ["돈까스", "돈가스", "카츠"], 제육볶음: ["제육", "백반", "기사식당"], 칼국수: ["칼국수", "국수"],
+    국밥: ["국밥", "해장국", "설렁탕", "곰탕", "순대국"],
+    돈까스: ["돈까스", "돈가스", "카츠"], 칼국수: ["칼국수", "국수"],
     냉면: ["냉면", "막국수", "면옥"], 비빔밥: ["비빔밥", "비빔", "백반"], 쌀국수: ["쌀국수", "베트남"],
-    덮밥: ["덮밥", "돈부리", "규동"], 순두부찌개: ["순두부"], 삼겹살: ["삼겹", "돼지고기"],
+    덮밥: ["덮밥", "돈부리", "규동"], 삼겹살: ["삼겹", "돼지고기"],
     파스타: ["파스타", "이탈리", "양식"], 마라탕: ["마라"], 부대찌개: ["부대"], 감자탕: ["감자탕", "뼈해장국"],
     갈비: ["갈비"], 양꼬치: ["양꼬치", "양고기"], 짬뽕: ["짬뽕", "중식", "중국"], 샐러드: ["샐러드", "포케"],
     샌드위치: ["샌드위치", "서브웨이", "토스트"], 포케: ["포케", "샐러드"], 닭발: ["닭발"],
@@ -83,6 +83,15 @@
     짜장면: ["짜장", "자장", "중식", "중국"], 자장면: ["짜장", "자장", "중식", "중국"], 짜장: ["짜장", "자장", "중식", "중국"],
     탕수육: ["탕수육", "중식", "중국"], 볶음밥: ["볶음밥", "중식", "중국"], 마파두부: ["마파", "중식", "중국"],
     깐풍기: ["깐풍", "중식", "중국"], 유린기: ["유린기", "중식", "중국"], 군만두: ["만두", "중식", "중국"],
+    딤섬: ["딤섬", "중식", "중국"], 훠궈: ["훠궈", "마라", "샤브", "중식"],
+    // 집밥류 메뉴: 가게 이름엔 잘 안 쓰지만 한식집 대부분이 판다. 카카오가 메뉴로 찾아 준 한식집이면 인정한다
+    김치찌개: ["김치찌개", "찌개", "김치찜", "한식"], 된장찌개: ["된장", "찌개", "한식"], 제육볶음: ["제육", "백반", "기사식당", "한식"],
+    백반: ["백반", "기사식당", "한식"], 갈비탕: ["갈비탕", "곰탕", "설렁탕", "한식"], 순두부: ["순두부", "두부"], 순두부찌개: ["순두부", "두부"],
+    해물탕: ["해물", "아구", "해산물"], 낙지: ["낙지", "쭈꾸미", "주꾸미", "해물"], 쭈꾸미: ["쭈꾸미", "주꾸미", "해물"], 주꾸미: ["쭈꾸미", "주꾸미", "해물"],
+    장어: ["장어", "민물"], 연어: ["연어", "사케", "초밥", "스시"], 오마카세: ["오마카세", "스시", "초밥", "일식"],
+    소고기: ["소고기", "한우", "소갈비", "등심", "정육"], 한우: ["한우", "소고기", "등심", "정육"],
+    스테이크: ["스테이크", "양식", "이탈리"], 카레: ["카레", "커리", "인도"], 커리: ["카레", "커리", "인도"],
+    오므라이스: ["오므", "경양식"], 디저트: ["디저트", "제과", "베이커리", "간식", "카페"],
   };
   // 이 메뉴는 이 분류의 가게를 먼저 보여준다 (예: 짜장면은 이름에 "짜장"이 들어간 분식집보다 중식당 먼저)
   const PREFER = { 짜장면: "중식", 자장면: "중식", 짜장: "중식", 짬뽕: "중식", 탕수육: "중식", 볶음밥: "중식", 마파두부: "중식", 깐풍기: "중식", 유린기: "중식", 군만두: "중식" };
@@ -92,6 +101,12 @@
     if (!want) return list;
     const best = list.filter((p) => (p.category_name || "").includes(want));
     return best.length || strict ? best : list;
+  };
+  // 이름이나 분류에 메뉴 이름이 그대로 들어간 가게를 앞으로 (예: 제육볶음은 그냥 한식집보다 "제육" 가게 먼저)
+  const direct = (list, query) => {
+    const w = (ALIASES[query] || [query])[0].replace(/\s/g, "");
+    const has = (p) => `${p.place_name || ""} ${p.category_name || ""}`.replace(/\s/g, "").includes(w);
+    return [...list.filter(has), ...list.filter((p) => !has(p))];
   };
 
   const $ = (s) => document.querySelector(s);
@@ -727,9 +742,12 @@
       text = text.replace(/(\S+?)\s*(?:은|는|이|가)?\s*(?:말고|빼고|제외)(?:하고)?/g, " ").trim();
       if (!text) return { mode: "category", queries: shuffle(Object.values(CATEGORIES)) };
     }
-    const cat = Object.keys(CATEGORIES).find((k) => text.includes(k));
+    // "짜장면"에 "짜장"도 들어 있으니, 다른 메뉴 이름 안에 들어 있는 짧은 말은 뺀다
+    const hits = allFoods().filter((f) => text.includes(f));
+    const foods = hits.filter((f) => !hits.some((g) => g !== f && g.includes(f)));
+    // "소고기"처럼 메뉴 이름 안에 종류 이름("고기")이 있으면 메뉴로 찾는다
+    const cat = Object.keys(CATEGORIES).find((k) => text.includes(k) && !foods.some((f) => f !== k && f.includes(k)));
     if (cat) return { mode: "category", queries: [CATEGORIES[cat]] };
-    const foods = allFoods().filter((f) => text.includes(f));
     if (foods.length) return { mode: "food", queries: foods };
     const sit = Object.keys(SITUATIONS).find((k) => text.includes(k));
     if (sit) return { mode: "food", queries: SITUATIONS[sit] };
@@ -742,7 +760,7 @@
     return { mode: "food", queries: [text.slice(0, 20)], fallback: SITUATIONS[timeSlot()] };
   }
 
-  function allFoods() { return [...new Set([...Object.values(SITUATIONS).flat(), ...Object.keys(PREFER)])]; }
+  function allFoods() { return [...new Set([...Object.values(SITUATIONS).flat(), ...Object.keys(ALIASES)])]; }
 
   function shuffle(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
@@ -917,7 +935,7 @@
     while (page <= MAX_PAGE) {
       const { places, end, failed } = await searchPlaces(query, here, page);
       if (failed) { ctx.failed = true; return null; }
-      const fresh = preferred(places.filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && (p.demo || matches(p, query))), query);
+      const fresh = direct(preferred(places.filter((p) => !ctx.shown.has(p.id) && !isExcluded(p) && (p.demo || matches(p, query))), query), query);
       if (fresh.length) {
         const near = fresh.slice(0, 5);
         ctx.pool = fresh.slice(0, 8).map((q) => q.place_name);

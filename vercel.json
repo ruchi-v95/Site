@@ -16,6 +16,9 @@
     "api/cheap.js": {
       "includeFiles": "data/cheap.json",
       "maxDuration": 60
+    },
+    "api/yapcar.js": {
+      "maxDuration": 60
     }
   }
 }

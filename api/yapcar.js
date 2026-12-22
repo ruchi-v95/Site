@@ -29,11 +29,16 @@ class YapSession {
     }
   }
   async refresh() {
-    const res = await fetch(this.page, { headers: { 'User-Agent': UA, Cookie: this.cookieHeader() } });
-    this.saveCookies(res);
-    const html = await res.text();
-    const m = /g5_ajax_token = "([^"]+)"/.exec(html);
-    if (!m) throw new Error('얍카 페이지에서 토큰을 찾지 못했습니다.');
+    // 얍카가 잠시 요청을 막으면 토큰 없는 페이지가 와서, 조금 쉬었다가 두 번 더 시도합니다.
+    let m = null, status = 0;
+    for (let attempt = 0; attempt < 3 && !m; attempt++) {
+      if (attempt) await sleep(1200 * attempt);
+      const res = await fetch(this.page, { headers: { 'User-Agent': UA, Cookie: this.cookieHeader() } });
+      this.saveCookies(res);
+      status = res.status;
+      m = /g5_ajax_token = "([^"]+)"/.exec(await res.text());
+    }
+    if (!m) throw new Error('얍카 페이지에서 토큰을 찾지 못했습니다 (응답 ' + status + ').');
     this.token = m[1];
     this.tokenAt = Date.now();
   }
@@ -217,7 +222,7 @@ async function getPrice(id, day) {
 }
 
 
-const CDN = { suggest: 3600, item: 6 * 3600, price: 600, icons: 24 * 3600 };
+const CDN = { suggest: 3600, item: 6 * 3600, price: 600, prices: 600, icons: 24 * 3600 };
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store"); // 오류는 캐시하지 않음
@@ -248,6 +253,18 @@ export default async function handler(req, res) {
       const p = await getPrice(id, day);
       if (p.status === "maintenance") return res.status(200).json(p); // 갱신 시간 응답은 캐시하지 않음
       return ok(p);
+    }
+    if (op === "prices") {
+      const day = Math.min(30, Math.max(1, Number(req.query.day) || 7));
+      const ids = [...new Set(String(req.query.ids || "").split(",").map(Number).filter(Boolean))].slice(0, 80);
+      const out = {};
+      let maint = false;
+      for (const id of ids) {
+        try { out[id] = await getPrice(id, day); if (out[id].status === "maintenance") maint = true; }
+        catch (err) { out[id] = { id, day, status: "error", error: err.message }; }
+      }
+      if (maint || Object.values(out).some((p) => p.status === "error")) return res.status(200).json(out); // 오류·갱신 시간은 캐시하지 않음
+      return ok(out);
     }
     if (op === "icons") {
       const ids = String(req.query.ids || "").split(",").map(Number).filter(Boolean).slice(0, 80);

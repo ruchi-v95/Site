@@ -338,7 +338,14 @@ async function open(id, push) {
     if (item.img) state.icons[id] = item.img;
     if (!SNAP) {
       const miss = [...ids].filter((x) => !(x in state.icons));
-      if (miss.length) liveApi.get('/api/yapcar?op=icons&ids=' + miss.join(',')).then((m) => { miss.forEach((x) => { state.icons[x] = m[x] || null; }); if (state.item === item) render(); }).catch(() => {});
+      // 아이콘 주소표(icons.json)에 없는 것만 서버에 물어봅니다. 실패하면 다음에 다시 시도합니다.
+      if (miss.length) liveApi.get('/api/yapcar?op=icons&ids=' + miss.slice(0, 40).join(',')).then((m) => { Object.entries(m).forEach(([x, u]) => { state.icons[x] = u; }); if (state.item === item) render(); }).catch(() => {});
+      // 시세는 한 번에 묶어서 요청합니다(얍카에 요청이 몰리지 않게).
+      const day = $('day').value, need = [...ids].filter((x) => !priceCache[x + ':' + day]);
+      if (need.length) {
+        const batch = liveApi.get('/api/yapcar?op=prices&day=' + day + '&ids=' + need.join(',')).catch((e) => ({ _err: e.message }));
+        need.forEach((x) => { priceCache[x + ':' + day] = batch.then((m) => m[x] || { id: x, status: 'error', error: m._err || '' }); });
+      }
     }
     await Promise.all([...ids].map(async (x) => { state.prices[x] = await getPrice(x); if (state.item === item) render(); }));
   } catch (e) {
@@ -426,6 +433,10 @@ async function boot() {
     $('view').innerHTML = '<div class="card empty">저장된 시세를 불러오는 중…</div>';
     await new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'snapshot.js'; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
     SNAPDATA = window.YAPCAR_SNAPSHOT || null;
+  }
+  if (live) {
+    // 아이콘 주소표: 사이트의 icons.json (없으면 서버에 물어봄)
+    try { const r = await fetch('icons.json'); if (r.ok) { const m = await r.json(); for (const k in m) state.icons[k] = 'https://www.yapcar.co.kr/data/iteminfo/' + m[k]; } } catch (e) {}
   }
   if (!live && SNAPDATA) {
     SNAP = SNAPDATA; api = snapApi;

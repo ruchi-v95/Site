@@ -582,11 +582,13 @@ async function boot() {
   let live = false, hasApi = false;
   if (/^https?:$/.test(location.protocol)) {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);
       const r = await fetch('/api/yapcar?op=suggest&q=%EB%B9%B5', { signal: ctl.signal }); clearTimeout(tm);
       hasApi = /json/.test(r.headers.get('content-type') || '');
       live = r.ok && hasApi && Array.isArray(await r.json());
     } catch (e) { live = false; }
+    // 휴대폰 데이터망처럼 첫 확인이 늦어도, 오땡뭐 사이트에는 시세 서버가 있으니 실시간으로 시도합니다.
+    if (!hasApi && /(^|\.)odaengmwo\.com$/.test(location.hostname)) hasApi = true;
   }
   if (hasApi) {
     // 아이콘 주소표: icons.json (없으면 서버에 물어봄)

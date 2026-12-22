@@ -537,11 +537,17 @@ $('q').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { sugRows = []; drawSug(); }
 });
 function pick(r) { $('q').value = r.name; sugRows = []; drawSug(); open(r.id, false); }
+$('q').addEventListener('compositionend', () => $('q').dispatchEvent(new Event('input')));
+$('sug').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li && sugRows[li.dataset.i]) pick(sugRows[li.dataset.i]); });
 $('sug').addEventListener('mousedown', (e) => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(sugRows[li.dataset.i]); } });
 $('f').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (sugRows.length) return pick(sugRows[Math.max(0, sugIdx)]);
   const q = $('q').value.trim(); if (!q) return;
+  // 고른 제안이 있으면 그것, 아니면 지금 입력한 글자로 다시 찾습니다(휴대폰 한글 입력은 마지막 글자가 늦게 반영될 수 있어요).
+  if (sugIdx >= 0 && sugRows[sugIdx]) return pick(sugRows[sugIdx]);
+  const same = sugRows.find((r) => r.name === q);
+  if (same) return pick(same);
+  $('view').innerHTML = '<div class="card empty">찾는 중…</div>';
   const rows = await api.suggest(q).catch(() => []);
   const exact = rows.find((r) => r.name === q) || rows[0];
   if (exact) pick(exact); else $('view').innerHTML = '<div class="card empty">검색 결과가 없어요.</div>';

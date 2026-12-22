@@ -21,7 +21,8 @@
       "maxDuration": 60,
       "regions": [
         "icn1"
-      ]
+      ],
+      "includeFiles": "data/yapcar-saved.json"
     }
   }
 }

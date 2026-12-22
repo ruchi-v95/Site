@@ -3,6 +3,25 @@
 //   /api/yapcar?op=suggest&q=이름   /api/yapcar?op=item&id=번호
 //   /api/yapcar?op=price&id=번호&day=7   /api/yapcar?op=icons&ids=1,2,3
 const BASE = 'https://www.yapcar.co.kr';
+// 얍카가 막을 때 쓰는 저장본(아이템 레시피·이름·시세). 처음 필요할 때 한 번만 읽습니다.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+let SAVED;
+function savedData() {
+  if (SAVED === undefined) { try { SAVED = JSON.parse(readFileSync(join(process.cwd(), 'data', 'yapcar-saved.json'), 'utf8')); } catch { SAVED = null; } }
+  return SAVED;
+}
+function savedItem(id) {
+  const d = savedData(), it = d && d.items[id];
+  return it ? { id: Number(id), ...it, saved: d.generated } : null;
+}
+function savedSuggest(q) {
+  const d = savedData(); if (!d) return [];
+  const k = q.replace(/\s/g, '');
+  return d.names.filter(([, n]) => n.replace(/\s/g, '').includes(k))
+    .sort((a, b) => (a[1].startsWith(q) ? 0 : 1) - (b[1].startsWith(q) ? 0 : 1) || a[1].length - b[1].length)
+    .slice(0, 15).map(([id, name]) => ({ id: Number(id), name, img: null }));
+}
 const UA = 'Mozilla/5.0 (yapcar-craft-calc)';
 const PEB_ITEM = 1293; // 재료 목록에 섞여 나오는 "PEB"(제작 수수료)
 const CHECK_PEB = 10000000; // 수표 1장 = 1000만 펩
@@ -248,6 +267,8 @@ async function getPrice(id, day) {
     // 얍카가 막거나 오류가 나면 마지막으로 받은 시세(최대 7일 전)를 씁니다.
     const last = await kv.get('yapcar:last:' + id + ':' + day);
     if (last) return { ...last, stale: true };
+    const d = savedData(), sp = d && d.prices[id];
+    if (sp && sp.status === 'ok') return { ...sp, id, day: d.day, stale: true, fetchedAt: d.generated.slice(0, 10) };
     throw e;
   }
   if (value.status !== 'maintenance') {
@@ -307,7 +328,9 @@ export default async function handler(req, res) {
     if (op === "suggest") {
       const q = String(req.query.q || "").trim().slice(0, 30);
       if (!q) return ok([]);
-      const rows = await cached("sg:" + q, 3600e3, () => archive.post({ proc: "suggest", item: q }));
+      let rows;
+      try { rows = await cached("sg:" + q, 3600e3, () => archive.post({ proc: "suggest", item: q })); }
+      catch (e) { const s = savedSuggest(q); if (s.length) return res.status(200).json(s); throw e; } // 막히면 저장본 이름에서 찾기(캐시 안 함)
       return ok((Array.isArray(rows) ? rows : []).map((r) => ({
         id: Number(r.value), name: unescapeHtml(r.name), img: r.img ? BASE + "/data/iteminfo/" + r.img : null,
       })));
@@ -315,8 +338,20 @@ export default async function handler(req, res) {
     if (op === "item") {
       const id = Number(req.query.id);
       if (!id) return res.status(400).json({ error: "id가 필요합니다." });
-      const item = await getItem(id);
-      if (item && item.partial) return res.status(200).json(item); // 레시피 일부를 못 읽었으면 캐시하지 않음
+      let item;
+      try { item = await getItem(id); }
+      catch (e) {
+        // 얍카가 막으면: 마지막으로 받은 아이템 → 저장본 순서로 대신 답합니다(캐시 안 함).
+        const fb = (await kv.get("yapcar:lastitem:" + id)) || savedItem(id);
+        if (fb) return res.status(200).json({ ...fb, fallback: true });
+        throw e;
+      }
+      if (item && item.partial) {
+        const fb = (await kv.get("yapcar:lastitem:" + id)) || savedItem(id);
+        if (fb && (fb.recipes || []).length > item.recipes.length) return res.status(200).json({ ...item, recipes: fb.recipes, fallback: true });
+        return res.status(200).json(item); // 레시피 일부를 못 읽었으면 캐시하지 않음
+      }
+      if (item) await kv.set("yapcar:lastitem:" + id, item, 30 * 86400);
       return item ? ok(item) : res.status(404).json({ error: "등록된 아이템 정보가 없습니다." });
     }
     if (op === "price") {

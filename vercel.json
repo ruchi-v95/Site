@@ -18,7 +18,10 @@
       "maxDuration": 60
     },
     "api/yapcar.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     }
   }
 }

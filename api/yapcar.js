@@ -227,8 +227,36 @@ async function getItem(id) {
 }
 
 // ---------- 시세 ----------
+// 얍카 시세는 하루에 한 번(점검이 끝나는 오전 6시, 한국 시간) 바뀌므로 그때까지 한 번 받은 값을 씁니다.
+const KST = 9 * 3600e3, RESET_H = 6;
+function priceDay(now = Date.now()) { return new Date(now + KST - RESET_H * 3600e3).toISOString().slice(0, 10); }
+function untilReset(now = Date.now()) {
+  const d = new Date(now + KST - RESET_H * 3600e3); d.setUTCHours(24, 0, 0, 0);
+  return Math.max(60e3, d.getTime() - KST + RESET_H * 3600e3 - now);
+}
 async function getPrice(id, day) {
-  return cached('price:' + id + ':' + day, 10 * 60e3, async () => {
+  const key = 'price:' + priceDay() + ':' + id + ':' + day;
+  const hit = cache.get(key);
+  if (hit) return hit.value;
+  const saved = await kv.get('yapcar:c:' + key);
+  if (saved != null) { cache.set(key, { value: saved }); return saved; }
+  let value;
+  try { value = await fetchPrice(id, day); }
+  catch (e) {
+    // 얍카가 막거나 오류가 나면 마지막으로 받은 시세(최대 7일 전)를 씁니다.
+    const last = await kv.get('yapcar:last:' + id + ':' + day);
+    if (last) return { ...last, stale: true };
+    throw e;
+  }
+  if (value.status !== 'maintenance') {
+    cache.set(key, { value });
+    await kv.set('yapcar:c:' + key, value, untilReset() / 1000);
+    if (value.status === 'ok') await kv.set('yapcar:last:' + id + ':' + day, value, 7 * 86400);
+  }
+  return value;
+}
+async function fetchPrice(id, day) {
+  return (async () => {
     const data = await market.post({
       proc: 'search', item: '', archive_item: id, day, word_option: 1,
       page: 1, per_page: 50, sort_column: '', sort_order: '',
@@ -257,18 +285,20 @@ async function getPrice(id, day) {
       lastDate: rows[0].date,
       trades: Number(data.total_count) || rows.length,
       volume: first.average_count != null ? Number(first.average_count) : sumCount,
+      fetchedAt: priceDay(),
     };
-  });
+  })();
 }
 
 
-const CDN = { suggest: 3600, item: 6 * 3600, price: 600, prices: 600, icons: 24 * 3600 };
+const CDN = { suggest: 3600, item: 6 * 3600, price: 0, prices: 0, icons: 24 * 3600 };
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store"); // 오류는 캐시하지 않음
   const op = String(req.query.op || "");
   const ok = (body) => {
-    res.setHeader("Cache-Control", `public, s-maxage=${CDN[op]}, stale-while-revalidate=${CDN[op]}`);
+    const sec = CDN[op] || Math.round(untilReset() / 1000); // 시세는 다음 오전 6시까지
+    res.setHeader("Cache-Control", `public, s-maxage=${sec}, stale-while-revalidate=600`);
     return res.status(200).json(body);
   };
   try {
@@ -291,7 +321,7 @@ export default async function handler(req, res) {
       const day = Math.min(30, Math.max(1, Number(req.query.day) || 7));
       if (!id) return res.status(400).json({ error: "id가 필요합니다." });
       const p = await getPrice(id, day);
-      if (p.status === "maintenance") return res.status(200).json(p); // 갱신 시간 응답은 캐시하지 않음
+      if (p.status === "maintenance" || p.stale) return res.status(200).json(p); // 갱신 시간 응답은 캐시하지 않음
       return ok(p);
     }
     if (op === "prices") {
@@ -303,7 +333,7 @@ export default async function handler(req, res) {
         try { out[id] = await getPrice(id, day); if (out[id].status === "maintenance") maint = true; }
         catch (err) { out[id] = { id, day, status: "error", error: err.message }; }
       }));
-      if (maint || Object.values(out).some((p) => p.status === "error")) return res.status(200).json(out); // 오류·갱신 시간은 캐시하지 않음
+      if (maint || Object.values(out).some((p) => p.status === "error" || p.stale)) return res.status(200).json(out); // 오류·갱신 시간은 캐시하지 않음
       return ok(out);
     }
     if (op === "icons") {

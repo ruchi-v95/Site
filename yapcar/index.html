@@ -94,9 +94,60 @@ dd{margin:0;text-align:right;font-weight:600}
 .empty{padding:32px;text-align:center;color:var(--sub)}
 .warnbox{border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,transparent);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px}
 #usecost{width:100%;margin-top:18px;background:var(--acc);color:#fff}
+td.name a,.combo a{cursor:pointer}
+.combo{border-top:1px solid var(--line);padding-top:14px}
+.combo .t{font-size:12px;color:var(--sub);margin-bottom:8px}
+.combo ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}
+.combo li{display:flex;align-items:center;gap:10px;font-size:14px}
+.combo li a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sub)}
+.combo li .num{margin-left:auto}
+.combo .ic{width:30px;height:30px}.combo .ic img,.combo .ic i{transform:scale(.85)}
+.hot{font-size:11px;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.combos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.combos button{width:100%;height:auto;min-height:60px;display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;text-align:left;padding:10px 14px;font-weight:500}
+.combos .ci{display:flex;gap:3px;flex-wrap:wrap}.combos .ci .ic{width:30px;height:30px}.combos .ci .ic img,.combos .ci .ic i{transform:scale(.85)}
+.combos .cm{color:var(--sub);font-size:14px}
+@media(max-width:700px){.combos button{grid-template-columns:minmax(0,1fr) auto}.combos .cm{grid-column:1}}
 footer{font-size:13px;color:var(--sub);padding-bottom:36px}
-@media(max-width:600px){.search{grid-template-columns:minmax(0,1fr) auto}.search select{grid-column:1/-1}#mode{margin-left:0}header .src-note{text-align:left}
-.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--sub);font-size:13px}.stack td.name{padding-inline-start:0;padding-bottom:6px}.stack td.name::before{display:none}.stack tr.grp{display:block;border-bottom:0}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
+.mbar{display:none}
+@media(max-width:600px){
+header{padding-top:22px;padding-bottom:76px}
+h1{font-size:25px}header p,header .src-note{display:none}
+main{margin-top:-56px}
+.card{border-radius:14px;padding:16px}
+.search{grid-template-columns:minmax(0,1fr) auto;gap:8px}.search select{grid-column:1/-1;order:3;height:42px;font-size:15px}
+.search button[type=submit]{padding:0 18px}
+.opts{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin-top:10px;font-size:13px}
+.opts label{gap:6px}.opts label:first-child{grid-column:1/-1}.opts label:first-child select{flex:1}
+.opts select,.opts input{height:38px;font-size:15px}#times{width:70px!important;height:38px}
+#combos{justify-self:end}
+#mode{grid-column:1/-1;margin-left:0;font-size:12px}
+.recent{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.recent .chip{flex:none}
+#view{margin-top:14px}
+.head{gap:12px;flex-wrap:nowrap}.head .ic.big{width:52px;height:52px}.head h2{font-size:22px}
+.head .meta,.rmeta{font-size:13px}
+.tabs{margin-top:14px}.tabs button{font-size:13px;height:38px;padding:0 10px}
+.grid{gap:18px;margin-top:10px}
+.stack thead{display:none}
+.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stack td{border:0;padding:0}
+.stack td.name{grid-column:1/-1}
+.stack td:nth-child(2){color:var(--sub);font-size:14px}.stack td:nth-child(2)::before{content:'×'}
+.stack td:nth-child(3){display:flex;flex-direction:column;align-items:stretch}
+.stack td:nth-child(3) input{height:38px;width:100%;font-size:15px}
+.stack td:nth-child(3) .src{font-size:11px;line-height:1.35}
+.stack td:last-child{text-align:right;font-size:15px}
+.stack tr.grp{display:block;border-bottom:0;padding:12px 0 0}.stack tr.grp td{font-size:12px}
+.stack tr.off{opacity:.55}
+.combo ul{max-height:none}
+.sum{position:static;scroll-margin-top:12px}
+.total{padding:16px 18px}
+.mbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:var(--hero);color:var(--hero-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.mbar span{display:block;font-size:11px;color:#a9b0bc}.mbar b{font-size:18px}
+.mbar em{font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;color:#cfd4dc}.mbar em.pos{color:#5fd39a}.mbar em.neg{color:#ff8a8a}
+.mbar button{height:38px;padding:0 14px;font-size:14px;background:#fff;color:#111;border-radius:10px}
+footer{padding-bottom:100px}
+}
 @media(prefers-reduced-motion:no-preference){button,.chip,td.name a{transition:color .15s,background-color .15s,opacity .15s}button:hover{opacity:.9}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -136,6 +187,7 @@ footer{font-size:13px;color:var(--sub);padding-bottom:36px}
           </select>
         </label>
         <label>제작 횟수 <input type="number" id="times" value="1" min="1" max="9999" style="width:90px;height:38px"></label>
+        <button type="button" class="chip" id="combos">조합소 조합법</button>
         <span id="mode"></span>
       </div>
       <div class="recent" id="recent"></div>
@@ -152,6 +204,13 @@ footer{font-size:13px;color:var(--sub);padding-bottom:36px}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let SNAPDATA = window.YAPCAR_SNAPSHOT || null;
+// 조합소 조합법: 아이템 사전에는 재료가 없어 커뮤니티 정리 글에서 모았어요(결과는 대부분 무작위, 확률 비공개).
+const COMBOS = /*COMBOS*/[{"key":"mix-basic","title":"빈술통 + Y자유리관 + 반죽기","note":"1차 조합으로 가장 많이 쓰는 조합이에요. 결과물로 주 2종도 나온다고 적혀 있어요. 반죽기 대신 조합기를 써도 비슷해요.","sure":false,"source":{"title":"야피넷 노하우공유 · 조합팁 대방출","url":"https://www.yapcar.co.kr/bbs/board.php?bo_table=yapcar_tip&wr_id=12121","date":"2017-12-05"},"inputs":[{"name":"빈술통","count":1,"id":1750},{"name":"Y자유리관","count":1,"id":2223},{"name":"반죽기","count":1,"id":1756}],"results":[{"name":"오렌지쥬스","id":325,"hot":false},{"name":"포도쥬스","id":326,"hot":false},{"name":"딸기쥬스","id":322,"hot":false},{"name":"사과쥬스","id":324,"hot":false},{"name":"바나나쥬스","id":323,"hot":false},{"name":"마법의은행잎","id":517,"hot":false},{"name":"마법의단풍잎","id":516,"hot":false},{"name":"마법의네잎클로버","id":518,"hot":false},{"name":"생명의잎사귀","id":513,"hot":false},{"name":"소생의잎사귀","id":512,"hot":false},{"name":"부활의잎사귀","id":514,"hot":false},{"name":"환생의잎사귀","id":515,"hot":false},{"name":"호랑나비","id":33,"hot":false},{"name":"물의나비","id":34,"hot":false},{"name":"평안의나비","id":38,"hot":false},{"name":"불꽃의나비","id":35,"hot":false},{"name":"사막의나비","id":36,"hot":false},{"name":"천사의나비","id":37,"hot":false},{"name":"꽃의공이","id":49,"hot":false},{"name":"달의공이","id":50,"hot":false},{"name":"물의공이","id":54,"hot":false},{"name":"불의공이","id":51,"hot":false},{"name":"빛의공이","id":52,"hot":false},{"name":"쇠의공이","id":53,"hot":false},{"name":"흙의공이","id":55,"hot":false},{"name":"생선구이","id":316,"hot":false},{"name":"생선튀김","id":315,"hot":false},{"name":"야채샐러드","id":1540,"hot":false}]},{"key":"mix-pan-barrel","title":"후라이팬 4개 + 빈술통","note":"관리자 추천 조합이에요. 장비·무기류도 가끔 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/15","date":"2014-05-22"},"inputs":[{"name":"후라이팬","count":4,"id":1754},{"name":"빈술통","count":1,"id":1750}],"results":[{"name":"꽃의공이","id":49,"hot":true},{"name":"달의공이","id":50,"hot":true},{"name":"물의공이","id":54,"hot":true},{"name":"불의공이","id":51,"hot":true},{"name":"빛의공이","id":52,"hot":true},{"name":"쇠의공이","id":53,"hot":true},{"name":"흙의공이","id":55,"hot":true},{"name":"호랑나비","id":33,"hot":true},{"name":"물의나비","id":34,"hot":true},{"name":"평안의나비","id":38,"hot":true},{"name":"불꽃의나비","id":35,"hot":true},{"name":"사막의나비","id":36,"hot":true},{"name":"천사의나비","id":37,"hot":true},{"name":"노랑나비","id":32,"hot":true},{"name":"오렌지쥬스","id":325,"hot":false},{"name":"포도쥬스","id":326,"hot":false},{"name":"딸기쥬스","id":322,"hot":false},{"name":"사과쥬스","id":324,"hot":false},{"name":"바나나쥬스","id":323,"hot":false},{"name":"소생의잎사귀","id":512,"hot":true},{"name":"부활의잎사귀","id":514,"hot":true},{"name":"환생의잎사귀","id":515,"hot":true},{"name":"마법의은행잎","id":517,"hot":false},{"name":"마법의단풍잎","id":516,"hot":false},{"name":"마법의네잎클로버","id":518,"hot":false},{"name":"생선구이","id":316,"hot":false},{"name":"생선튀김","id":315,"hot":false},{"name":"야채샐러드","id":1540,"hot":true},{"name":"빈술통","id":1750,"hot":false},{"name":"빈접시","id":1748,"hot":false},{"name":"빈도시락","id":1751,"hot":false},{"name":"딸기주","id":317,"hot":false},{"name":"바나나주","id":318,"hot":false},{"name":"오렌지주","id":320,"hot":false},{"name":"사과주","id":319,"hot":false},{"name":"포도주","id":321,"hot":false},{"name":"금조각","id":270,"hot":false},{"name":"시험관","id":2298,"hot":false}]},{"key":"mix-pan-y","title":"후라이팬 4개 + Y자유리관","note":"무기류(부메랑·뿅망치·회오리)도 잘 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/16","date":"2014-05-22"},"inputs":[{"name":"후라이팬","count":4,"id":1754},{"name":"Y자유리관","count":1,"id":2223}],"results":[{"name":"꽃의공이","id":49,"hot":true},{"name":"달의공이","id":50,"hot":true},{"name":"불의공이","id":51,"hot":true},{"name":"빛의공이","id":52,"hot":true},{"name":"쇠의공이","id":53,"hot":true},{"name":"흙의공이","id":55,"hot":true},{"name":"호랑나비","id":33,"hot":true},{"name":"물의나비","id":34,"hot":true},{"name":"평안의나비","id":38,"hot":true},{"name":"불꽃의나비","id":35,"hot":true},{"name":"사막의나비","id":36,"hot":true},{"name":"천사의나비","id":37,"hot":true},{"name":"오렌지쥬스","id":325,"hot":false},{"name":"포도쥬스","id":326,"hot":false},{"name":"딸기쥬스","id":322,"hot":false},{"name":"사과쥬스","id":324,"hot":false},{"name":"바나나쥬스","id":323,"hot":false},{"name":"생선구이","id":316,"hot":false},{"name":"생선튀김","id":315,"hot":false},{"name":"빈접시","id":1748,"hot":false},{"name":"빈도시락","id":1751,"hot":false},{"name":"시험관","id":2298,"hot":false}]},{"key":"mix-pan-still","title":"후라이팬 4개 + 증유기","note":"무기·장비류(스트라이크·뿅망치·회오리 등)도 잘 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/14","date":"2014-05-22"},"inputs":[{"name":"후라이팬","count":4,"id":1754},{"name":"증유기","count":1,"id":2436}],"results":[{"name":"꽃의공이","id":49,"hot":true},{"name":"달의공이","id":50,"hot":true},{"name":"물의공이","id":54,"hot":true},{"name":"불의공이","id":51,"hot":true},{"name":"빛의공이","id":52,"hot":true},{"name":"쇠의공이","id":53,"hot":true},{"name":"흙의공이","id":55,"hot":true},{"name":"호랑나비","id":33,"hot":true},{"name":"물의나비","id":34,"hot":true},{"name":"평안의나비","id":38,"hot":true},{"name":"불꽃의나비","id":35,"hot":true},{"name":"사막의나비","id":36,"hot":true},{"name":"천사의나비","id":37,"hot":true},{"name":"노랑나비","id":32,"hot":true},{"name":"오렌지쥬스","id":325,"hot":false},{"name":"포도쥬스","id":326,"hot":false},{"name":"딸기쥬스","id":322,"hot":false},{"name":"사과쥬스","id":324,"hot":false},{"name":"바나나쥬스","id":323,"hot":false},{"name":"생선구이","id":316,"hot":false},{"name":"생선튀김","id":315,"hot":false},{"name":"빈도시락","id":1751,"hot":false},{"name":"빈유리컵","id":1749,"hot":false},{"name":"빈술통","id":1750,"hot":false},{"name":"빈접시","id":1748,"hot":false}]},{"key":"mix-bean-pearl","title":"마법의원두 + 녹진주","note":"모자·주사 같은 장비도 가끔 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/10","date":"2013-08-29"},"inputs":[{"name":"마법의원두","count":1,"id":529},{"name":"녹진주","count":1,"id":272}],"results":[{"name":"녹진주","id":272,"hot":true},{"name":"생선찜","id":397,"hot":true},{"name":"딸기주","id":317,"hot":false},{"name":"생명의잎사귀","id":513,"hot":false},{"name":"소생의잎사귀","id":512,"hot":false},{"name":"부활의잎사귀","id":514,"hot":false},{"name":"환생의잎사귀","id":515,"hot":false},{"name":"마법의은행잎","id":517,"hot":false},{"name":"마법의단풍잎","id":516,"hot":false},{"name":"마법의네잎클로버","id":518,"hot":false}]},{"key":"mix-bean-badge","title":"마법의원두 + 은고양이뱃지","note":"사신부메랑 같은 장비도 잘 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/9","date":"2013-08-29"},"inputs":[{"name":"마법의원두","count":1,"id":529},{"name":"은고양이뱃지","count":1,"id":193}],"results":[{"name":"금조각","id":270,"hot":false},{"name":"백진주","id":293,"hot":true},{"name":"레드가넷","id":273,"hot":true},{"name":"흑진주","id":299,"hot":false},{"name":"푸른꽃","id":1018,"hot":false}]},{"key":"mix-ore7","title":"원석 7종 (각 1개)","note":"주사·모자 같은 장비도 나와요.","sure":false,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/8","date":"2013-08-27"},"inputs":[{"name":"금의원석","count":1,"id":534},{"name":"꽃의원석","count":1,"id":533},{"name":"달의원석","count":1,"id":531},{"name":"물의원석","count":1,"id":532},{"name":"불의원석","count":1,"id":537},{"name":"빛의원석","count":1,"id":536},{"name":"흙의원석","count":1,"id":535}],"results":[{"name":"오렌지석영","id":298,"hot":true}]},{"key":"mix-ginseng","title":"100년산삼 공식 조합","note":"공식 조합법이라 100% 100년산삼이 나와요.","sure":true,"source":{"title":"얍카포럼 조합 게시판","url":"https://yapcarforum.kr/yap_mix/11","date":"2013-10-02"},"inputs":[{"name":"6년인삼","count":1,"id":190},{"name":"100년거미줄","count":1,"id":657},{"name":"마법의원두","count":1,"id":529},{"name":"증유기","count":1,"id":2436},{"name":"조합기","count":1,"id":1755}],"results":[{"name":"100년산삼","id":189,"hot":false}]}]/*/COMBOS*/;
+// 상점 도구 가격(펩, 커뮤니티 글 기준). 마트 거래가 없거나 상점이 더 싸면 이 값을 씁니다.
+const SHOP = { 1754: 30, 2223: 20, 1750: 300, 2436: 300, 1756: 120, 1755: 150 };
+const comboRecipe = (c) => ({ kind: '조합소', label: c.title, outputCount: 1, peb: 0, combo: c,
+  groups: c.inputs.map((i) => ({ mode: 'all', items: [{ name: i.name, count: i.count, id: i.id }] })) });
+const combosFor = (id) => COMBOS.filter((c) => c.results.some((x) => x.id === Number(id))).map(comboRecipe);
 let SNAP = null;
 
 // ---------- 데이터 ----------
@@ -211,6 +270,22 @@ async function getPrice(id) {
   return priceCache[key];
 }
 
+// 시세·아이콘 불러오기: 실시간이면 한 번에 묶어서, 실패한 것은 저장된 시세로.
+async function loadPrices(list, redraw) {
+  const ids = [...new Set(list.map(Number).filter(Boolean))];
+  if (!SNAP) {
+    const miss = ids.filter((x) => !(x in state.icons));
+    if (miss.length) liveApi.get('/api/yapcar?op=icons&ids=' + miss.slice(0, 40).join(',')).then((m) => { Object.entries(m).forEach(([x, u]) => { state.icons[x] = u; }); redraw(); }).catch(() => {});
+    const day = $('day').value, need = ids.filter((x) => !priceCache[x + ':' + day]);
+    for (let k = 0; k < need.length; k += 60) {
+      const part = need.slice(k, k + 60);
+      const batch = liveApi.get('/api/yapcar?op=prices&day=' + day + '&ids=' + part.join(',')).catch((e) => ({ _err: e.message }));
+      part.forEach((x) => { priceCache[x + ':' + day] = batch.then((m) => (m[x] && m[x].status !== 'error' && m[x].status !== 'maintenance' ? m[x] : savedPrice(x))); });
+    }
+  }
+  await Promise.all(ids.map(async (x) => { state.prices[x] = await getPrice(x); redraw(); }));
+}
+
 // ---------- 숫자 ----------
 function won(n) {
   if (n == null || !isFinite(n)) return '-';
@@ -228,9 +303,12 @@ const check = (n) => n >= 1e7 ? '수표 ' + (n / 1e7).toLocaleString(undefined, 
 function unitOf(id) {
   if (state.manual[id] != null) return { v: state.manual[id], src: 'manual' };
   const p = state.prices[id];
-  if (!p) return { v: null, src: 'loading' };
-  if (p.status !== 'ok') return { v: null, src: p.status };
-  return { v: p[$('basis').value] ?? p.avg, src: 'market', p };
+  const shop = SHOP[id];
+  if (!p) return shop != null ? { v: shop, src: 'shop' } : { v: null, src: 'loading' };
+  if (p.status !== 'ok') return shop != null ? { v: shop, src: 'shop' } : { v: null, src: p.status };
+  const v = p[$('basis').value] ?? p.avg;
+  if (shop != null && shop < v) return { v: shop, src: 'shop' };
+  return { v, src: 'market', p };
 }
 
 // ---------- 아이콘 ----------
@@ -278,6 +356,7 @@ function compute(recipe) {
 // ---------- 화면 ----------
 function srcText(u) {
   if (u.src === 'manual') return '<span class="src manual">직접 입력 · <a data-reset>시세로</a></span>';
+  if (u.src === 'shop') return '<span class="src">상점 판매가 (커뮤니티 글 기준)</span>';
   if (u.src === 'loading') return '<span class="src">시세 불러오는 중</span>';
   if (u.src === 'market') return '<span class="src">' + (u.p.saved ? '저장된 시세(' + (SNAPDATA ? SNAPDATA.day : 7) + '일) · ' : '') + esc(u.p.trades) + '건 거래 · 최근 ' + esc(u.p.lastDate || '') + '</span>';
   if (u.src === 'maintenance') return '<span class="src warn">시세 갱신 시간 · 직접 입력</span>';
@@ -290,7 +369,7 @@ function render() {
   if (!item) { v.innerHTML = ''; return; }
   const crumb = state.stack.length ? '<div class="crumb"><button class="ghost small" id="back">← ' + esc(state.stack[state.stack.length - 1].name) + '(으)로 돌아가기</button><span>재료를 직접 만들 때 드는 비용을 보고 있어요.</span></div>' : '';
   const own = state.prices[item.id];
-  const head = '<div class="head">' + icon(item.id, 'big') + '<div><h2>' + esc(item.name) + '</h2><div class="meta">' +
+  const head = item.comboView ? '<div class="head"><div><h2>' + esc(item.name) + '</h2><div class="meta">조합소 조합 · 넣는 재료를 시세로 계산하고, 나올 수 있는 결과물 시세를 같이 보여 드려요.</div></div></div>' : '<div class="head">' + icon(item.id, 'big') + '<div><h2>' + esc(item.name) + '</h2><div class="meta">' +
     (own && own.status === 'ok' ? '완성품 시세 ' + won(own.avg) + '펩 (' + esc(own.trades) + '건)' : own ? '완성품 거래 기록 없음' : '완성품 시세 불러오는 중') +
     (item.tags && item.tags.length ? ' · ' + esc(item.tags.slice(0, 3).join(', ')) : '') + '</div></div></div>';
   if (!item.recipes.length) {
@@ -316,21 +395,62 @@ function render() {
   parts.sort((a, b) => b[1] - a[1]);
   const top = parts.slice(0, 6);
   const parent = state.stack.length ? state.stack[state.stack.length - 1] : null;
-  v.innerHTML = '<div class="card">' + crumb + head + tabs +
-    '<div class="rmeta">' + esc(r.label) + (r.time ? ' · 제작 시간 ' + esc(r.time) : '') + (r.condition ? ' · 보유 조건: ' + esc(r.condition) + ' (소모 안 함)' : '') + (r.outputCount > 1 ? ' · 1회에 ' + r.outputCount + '개 완성' : '') + (r.chance ? ' · 성공 확률 ' + (r.chance * 100).toFixed(2) + '%' : '') + '</div>' +
+  const isCombo = r.combo && !r.combo.sure;
+  const verdict = isCombo ? '결과 무작위' : c.missing ? '시세 없는 재료 ' + c.missing + '개' : diff == null ? '완성품 거래 없음' : diff >= 0 ? '만드는 게 ' + Math.round(diff / sell * 100) + '% 이득' : '사는 게 ' + Math.round(-diff / base * 100) + '% 저렴';
+  const mbar = '<div class="mbar" role="region" aria-label="요약"><div><span>' + (isCombo ? '조합 비용' : '총 제작비') + '</span><b class="num">' + won(c.total) + '펩</b></div><em class="' + (!isCombo && !c.missing && diff != null ? (diff >= 0 ? 'pos' : 'neg') : '') + '">' + esc(verdict) + '</em><button type="button" data-jump>자세히</button></div>';
+  v.innerHTML = mbar + '<div class="card">' + crumb + head + tabs +
+    '<div class="rmeta">' + (r.combo ? '출처: <a href="' + esc(r.combo.source.url) + '" target="_blank" rel="noopener">' + esc(r.combo.source.title) + '</a> (' + esc(r.combo.source.date) + ') · ' + esc(r.combo.note) + '</div><div class="rmeta" style="display:none">' : '') + esc(r.label) + (r.time ? ' · 제작 시간 ' + esc(r.time) : '') + (r.condition ? ' · 보유 조건: ' + esc(r.condition) + ' (소모 안 함)' : '') + (r.outputCount > 1 ? ' · 1회에 ' + r.outputCount + '개 완성' : '') + (r.chance ? ' · 성공 확률 ' + (r.chance * 100).toFixed(2) + '%' : '') + '</div>' +
     '<div class="grid"><div class="scroll"><table class="stack"><thead><tr><th>재료</th><th>수량</th><th>단가 (펩)</th><th>소계</th></tr></thead><tbody>' + body + fee + '</tbody></table>' +
     (c.missing ? '<div class="warnbox">시세가 없는 재료 ' + c.missing + '개는 합계에서 빠져 있어요. 단가 칸에 직접 넣으면 바로 반영돼요.</div>' : '') +
     '<p class="note">재료 이름을 누르면 그 재료를 직접 만들 때 비용을 볼 수 있어요. 단가 칸을 고치면 그 값이 기억돼요.</p></div>' +
-    '<aside class="sum"><div class="total"><div class="k">총 제작비' + (c.times > 1 ? ' (' + c.times + '회)' : '') + '</div><div class="v num">' + won(c.total) + '펩</div><div class="s">' + [c.made > 1 ? '개당 ' + won(c.perUnit) + '펩' : '', check(c.total)].filter(Boolean).join(' · ') + '</div></div>' +
-    '<dl>' + (c.expected ? '<dt>성공 확률 반영 개당 기대 비용</dt><dd class="num">' + won(c.expected) + '펩</dd>' : '') +
+    '<aside class="sum"><div class="total"><div class="k">' + (r.combo && !r.combo.sure ? '조합 비용' : '총 제작비') + (c.times > 1 ? ' (' + c.times + '회)' : '') + '</div><div class="v num">' + won(c.total) + '펩</div><div class="s">' + [c.made > 1 ? '개당 ' + won(c.perUnit) + '펩' : '', check(c.total)].filter(Boolean).join(' · ') + '</div></div>' +
+    (r.combo && !r.combo.sure ? comboResults(r.combo, c) : '<dl>' + (c.expected ? '<dt>성공 확률 반영 개당 기대 비용</dt><dd class="num">' + won(c.expected) + '펩</dd>' : '') +
     '<dt>완성품 시세</dt><dd class="num">' + (sell != null ? won(sell) + '펩' : '거래 없음') + '</dd>' +
     (diff != null && c.missing ? '<dt>판단</dt><dd>시세 없는 재료를 채우면 계산돼요</dd>' : '') + (diff != null && !c.missing ? '<dt>개당 차익 (시세 − 제작비)</dt><dd class="num ' + (diff >= 0 ? 'pos' : 'neg') + '">' + (diff >= 0 ? '+' : '') + won(diff) + '펩</dd><dt>판단</dt><dd>' + (diff >= 0 ? '만드는 게 ' + Math.round(diff / sell * 100) + '% 이득' : '사는 게 ' + Math.round(-diff / base * 100) + '% 저렴') + '</dd>' : '') +
-    '</dl><div class="parts"><div class="t">비용 구성</div>' + top.map(([n, x]) => '<div><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(n) + '</span><span class="num">' + Math.round(x / c.total * 100) + '%</span></div><div class="bar"><i style="width:' + (x / c.total * 100).toFixed(1) + '%"></i></div></div>').join('') + '</div>' +
-    (parent && !c.missing ? '<button style="width:100%;margin-top:16px" id="usecost">이 제작비를 ' + esc(parent.name) + ' 재료 단가로 쓰기</button>' : '') +
+    '</dl>') + '<div class="parts"><div class="t">비용 구성</div>' + top.map(([n, x]) => '<div><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(n) + '</span><span class="num">' + Math.round(x / c.total * 100) + '%</span></div><div class="bar"><i style="width:' + (x / c.total * 100).toFixed(1) + '%"></i></div></div>').join('') + '</div>' +
+    (parent && !c.missing && !(r.combo && !r.combo.sure) ? '<button style="width:100%;margin-top:16px" id="usecost">이 제작비를 ' + esc(parent.name) + ' 재료 단가로 쓰기</button>' : '') +
     '</aside></div></div>';
+}
+// 조합소 결과물: 확률이 공개돼 있지 않아 이득은 계산하지 않고, 1회 비용보다 비싼 결과물만 표시합니다.
+function comboResults(cb, c) {
+  const per = c.total / c.times;
+  const rows = cb.results.map((x) => ({ ...x, p: state.prices[x.id] })).map((x) => ({ ...x, v: x.p && x.p.status === 'ok' ? x.p.avg : null }))
+    .sort((a, b) => (b.hot - a.hot) || ((b.v ?? -1) - (a.v ?? -1)));
+  const up = rows.filter((x) => x.v != null && x.v >= per).length;
+  return '<div class="combo"><div class="t">나올 수 있는 결과물 ' + rows.length + '종 · 1회 비용보다 비싼 것 ' + up + '종</div><ul>' + rows.map((x) =>
+    '<li>' + icon(x.id) + '<a data-open="' + x.id + '">' + esc(x.name) + '</a>' + (x.hot ? '<span class="hot">잘 나옴</span>' : '') +
+    '<span class="num ' + (x.v != null && x.v >= per ? 'pos' : '') + '">' + (x.v != null ? won(x.v) + '펩' : x.p ? '거래 없음' : '…') + '</span></li>').join('') +
+    '</ul><p class="note">결과는 무작위이고 확률이 공개돼 있지 않아서, 이득·손해는 계산하지 않아요. "잘 나옴"은 출처 글의 표시예요.</p></div>';
+}
+function comboCost(cb) {
+  let t = 0, miss = 0;
+  cb.inputs.forEach((i) => { const u = unitOf(i.id); if (u.v == null) miss++; else t += u.v * i.count; });
+  return { t, miss };
+}
+async function showCombos() {
+  state.item = null; state.stack = [];
+  const draw = () => {
+    $('view').innerHTML = '<div class="card"><div class="head"><div><h2>조합소 조합법</h2><div class="meta">마을 조합소에서 쓰는 조합법이에요. 아이템 사전에는 재료가 없어 커뮤니티 정리 글에서 모았고, 오래된 글이라 지금과 다를 수 있어요.</div></div></div>' +
+      '<ul class="combos">' + COMBOS.map((cb) => { const k = comboCost(cb);
+        return '<li><button type="button" class="ghost" data-combo="' + esc(cb.key) + '"><span class="ct">' + esc(cb.title) + '</span><span class="ci">' + cb.inputs.map((i) => icon(i.id)).join('') + '</span>' +
+          '<span class="cm">' + (cb.sure ? '100% ' + esc(cb.results[0].name) : '결과 ' + cb.results.length + '종 무작위') + '</span><span class="num">1회 ' + (k.miss ? '시세 없는 재료 ' + k.miss + '개' : won(k.t) + '펩') + '</span></button></li>'; }).join('') + '</ul></div>';
+  };
+  draw();
+  const ids = [...new Set(COMBOS.flatMap((cb) => cb.inputs.map((i) => i.id)))];
+  await loadPrices(ids, draw);
+}
+async function openCombo(key, push) {
+  const cb = COMBOS.find((x) => x.key === key); if (!cb) return;
+  if (push === true && state.item) state.stack.push({ id: state.item.id, name: state.item.name, recipe: state.recipe, comboKey: state.item.comboKey });
+  if (!push) state.stack = [];
+  state.item = { id: 0, name: cb.title, comboView: true, comboKey: key, tags: [], recipes: [comboRecipe(cb)] }; state.recipe = 0;
+  render();
+  const item = state.item;
+  await loadPrices([...cb.inputs, ...cb.results].map((x) => x.id), () => { if (state.item === item) render(); });
 }
 // 탭 이름: "[교환 NPC - 부토리] ..." → "NPC 교환 · 부토리", 같은 이름이 여럿이면 번호를 붙입니다.
 function tabLabel(list, i) {
+  if (list[i].combo) return '조합소 · ' + list[i].combo.title;
   const who = (x) => { const m = /^\s*\[([^\]]+)\]/.exec(x.label || ''); const w = m ? m[1].split(' - ').pop().replace(/\s*NPC$/, '').trim() : shortLabel(x.label); return x.kind + ' · ' + w + (/조합 \d+$/.test(x.label) ? ' ' + x.label.match(/조합 \d+$/)[0] : ''); };
   const names = list.map(who), n = names[i];
   if (names.filter((x) => x === n).length < 2) return n;
@@ -340,7 +460,7 @@ const shortLabel = (s) => String(s).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*(�
 
 async function open(id, push) {
   id = Number(id);
-  if (push === true && state.item) state.stack.push({ id: state.item.id, name: state.item.name, recipe: state.recipe });
+  if (push === true && state.item) state.stack.push({ id: state.item.id, name: state.item.name, recipe: state.recipe, comboKey: state.item.comboKey });
   $('view').innerHTML = '<div class="card empty">불러오는 중…</div>';
   try {
     let item;
@@ -352,25 +472,16 @@ async function open(id, push) {
       item = { id, ...sd.items[id] }; usedSaved();
     }
     if (!item) throw new Error('등록된 아이템 정보가 없습니다.');
+    const extra = combosFor(id);
+    if (extra.length) item = { ...item, recipes: [...item.recipes, ...extra] };
     state.item = item; state.recipe = push === 'back' ? state.recipe : 0;
     if (!push) state.stack = [];
     remember(item);
     render();
     const ids = new Set([id]);
-    item.recipes.forEach((r) => r.groups.forEach((g) => g.items.forEach((it) => ids.add(it.id))));
+    item.recipes.forEach((r) => { r.groups.forEach((g) => g.items.forEach((it) => ids.add(it.id))); if (r.combo) r.combo.results.forEach((x) => ids.add(x.id)); });
     if (item.img) state.icons[id] = item.img;
-    if (!SNAP) {
-      const miss = [...ids].filter((x) => !(x in state.icons));
-      // 아이콘 주소표(icons.json)에 없는 것만 서버에 물어봅니다. 실패하면 다음에 다시 시도합니다.
-      if (miss.length) liveApi.get('/api/yapcar?op=icons&ids=' + miss.slice(0, 40).join(',')).then((m) => { Object.entries(m).forEach(([x, u]) => { state.icons[x] = u; }); if (state.item === item) render(); }).catch(() => {});
-      // 시세는 한 번에 묶어서 요청합니다(얍카에 요청이 몰리지 않게).
-      const day = $('day').value, need = [...ids].filter((x) => !priceCache[x + ':' + day]);
-      if (need.length) {
-        const batch = liveApi.get('/api/yapcar?op=prices&day=' + day + '&ids=' + need.join(',')).catch((e) => ({ _err: e.message }));
-        need.forEach((x) => { priceCache[x + ':' + day] = batch.then((m) => (m[x] && m[x].status !== 'error' && m[x].status !== 'maintenance' ? m[x] : savedPrice(x))); });
-      }
-    }
-    await Promise.all([...ids].map(async (x) => { state.prices[x] = await getPrice(x); if (state.item === item) render(); }));
+    await loadPrices([...ids], () => { if (state.item === item) render(); });
   } catch (e) {
     $('view').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>';
   }
@@ -422,7 +533,9 @@ $('view').addEventListener('click', (e) => {
   const t = e.target;
   if (t.dataset.tab) { state.recipe = Number(t.dataset.tab); render(); }
   else if (t.dataset.open) open(t.dataset.open, true);
-  else if (t.id === 'back') { const p = state.stack.pop(); state.recipe = p.recipe; open(p.id, 'back'); }
+  else if (t.closest('[data-jump]')) document.querySelector('.sum').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else if (t.closest('[data-combo]')) openCombo(t.closest('[data-combo]').dataset.combo, false);
+  else if (t.id === 'back') { const p = state.stack.pop(); state.recipe = p.recipe; if (p.comboKey) openCombo(p.comboKey, 'back'); else open(p.id, 'back'); }
   else if (t.id === 'usecost') {
     const c = compute(state.item.recipes[state.recipe]);
     const p = state.stack.pop();
@@ -438,6 +551,7 @@ $('view').addEventListener('change', (e) => {
   if (n == null || !isFinite(n)) delete state.manual[id]; else state.manual[id] = n;
   save('ycc.manual', state.manual); render();
 });
+$('combos').addEventListener('click', showCombos);
 // 최근 검색 버튼
 $('recent').addEventListener('click', (e) => {
   const b = e.target.closest('[data-open-top]');

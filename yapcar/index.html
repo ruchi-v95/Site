@@ -438,6 +438,13 @@ $('view').addEventListener('change', (e) => {
   if (n == null || !isFinite(n)) delete state.manual[id]; else state.manual[id] = n;
   save('ycc.manual', state.manual); render();
 });
+// 최근 검색 버튼
+$('recent').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-open-top]');
+  if (!b) return;
+  $('q').value = b.textContent; sugRows = []; drawSug();
+  open(b.dataset.openTop, false);
+});
 ['basis', 'times'].forEach((k) => $(k).addEventListener('input', render));
 $('day').addEventListener('change', () => { if (state.item) { state.prices = {}; open(state.item.id, 'back'); } });
 

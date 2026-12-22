@@ -212,8 +212,9 @@ async function getItem(id) {
   if (!info || info.item_id == null) return null;
   const entries = (info.item_spot || []).filter((e) => e.kind === 'dialog' && RECIPE_TYPES.has(e.dtype));
   const recipes = [];
+  let partial = false;
   for (const e of entries) {
-    try { recipes.push(...(await loadRecipe(e, id))); } catch (err) { /* 한 레시피 실패는 건너뜀 */ }
+    try { recipes.push(...(await loadRecipe(e, id))); } catch (err) { partial = true; /* 실패한 레시피는 빠졌다고 표시하고, 이 응답은 캐시하지 않음 */ }
   }
   return {
     id: Number(info.item_value) || Number(id),
@@ -223,6 +224,7 @@ async function getItem(id) {
     tags: info.item_tag ? String(info.item_tag).split(',') : [],
     otherSources: (info.item_spot || []).filter((e) => e.category === '교환·제작' && !(e.kind === 'dialog' && RECIPE_TYPES.has(e.dtype))).map((e) => e.label),
     recipes,
+    ...(partial ? { partial: true } : {}),
   };
 }
 
@@ -314,6 +316,7 @@ export default async function handler(req, res) {
       const id = Number(req.query.id);
       if (!id) return res.status(400).json({ error: "id가 필요합니다." });
       const item = await getItem(id);
+      if (item && item.partial) return res.status(200).json(item); // 레시피 일부를 못 읽었으면 캐시하지 않음
       return item ? ok(item) : res.status(404).json({ error: "등록된 아이템 정보가 없습니다." });
     }
     if (op === "price") {

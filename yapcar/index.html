@@ -487,6 +487,11 @@ async function open(id, push) {
       item = { id, ...sd.items[id] }; usedSaved();
     }
     if (!item) throw new Error('등록된 아이템 정보가 없습니다.');
+    // 얍카가 레시피 일부를 못 보내 준 경우, 저장된 데이터에 레시피가 있으면 그걸 씁니다.
+    if (!SNAP && (item.partial || !item.recipes.length)) {
+      const sd = await loadSnap(), si = sd && sd.items[id];
+      if (si && si.recipes && si.recipes.length > item.recipes.length) item = { ...item, recipes: si.recipes };
+    }
     const extra = combosFor(id);
     if (extra.length) item = { ...item, recipes: [...item.recipes, ...extra] };
     state.item = item; state.recipe = push === 'back' ? state.recipe : 0;

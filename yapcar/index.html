@@ -155,25 +155,26 @@ let SNAPDATA = window.YAPCAR_SNAPSHOT || null;
 let SNAP = null;
 
 // ---------- 데이터 ----------
-const canCraft = (id) => (SNAP.items[id] && SNAP.items[id].recipes.length ? 1 : 0);
+const SD = () => SNAP || SNAPDATA;
+const canCraft = (id) => (SD().items[id] && SD().items[id].recipes.length ? 1 : 0);
 const snapApi = {
   async suggest(q) {
     const s = q.replace(/\s/g, '');
-    return SNAP.names.filter(([, n]) => n.replace(/\s/g, '').includes(s))
+    return SD().names.filter(([, n]) => n.replace(/\s/g, '').includes(s))
       .sort((a, b) => canCraft(b[0]) - canCraft(a[0]) || a[1].length - b[1].length)
       .slice(0, 30).map(([id, name]) => ({ id, name, craft: !!canCraft(id) }));
   },
   async item(id) {
-    const it = SNAP.items[id];
+    const it = SD().items[id];
     if (it) return { id, ...it };
-    const n = SNAP.names.find((r) => r[0] === id);
+    const n = SD().names.find((r) => r[0] === id);
     return n ? { id, name: n[1], recipes: [], otherSources: [], missing: true } : null;
   },
-  async price(id) { return SNAP.prices[id] || { id, status: 'none' }; },
+  async price(id) { return SD().prices[id] || { id, status: 'none' }; },
 };
 const liveApi = {
   async get(u) { const r = await fetch(u); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; },
-  suggest(q) { return this.get('/api/yapcar?op=suggest&q=' + encodeURIComponent(q)); },
+  suggest(q) { return this.get('/api/yapcar?op=suggest&q=' + encodeURIComponent(q)).catch(async () => ((await loadSnap()) ? snapApi.suggest(q) : [])); },
   item(id) { return this.get('/api/yapcar?op=item&id=' + id); },
   price(id) { return this.get('/api/yapcar?op=price&id=' + id + '&day=' + $('day').value); },
 };
@@ -189,6 +190,21 @@ const state = {
   item: null, recipe: 0, prices: {}, icons: {},
 };
 const priceCache = {};
+// 저장된 시세: 페이지 안에 있으면 그것, 없으면 옆의 snapshot.js를 한 번만 불러옵니다.
+let snapPromise = null;
+function loadSnap() {
+  if (SNAPDATA) return Promise.resolve(SNAPDATA);
+  if (!snapPromise) snapPromise = new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'snapshot.js'; sc.onload = sc.onerror = () => ok(window.YAPCAR_SNAPSHOT || null); document.head.appendChild(sc); }).then((d) => (SNAPDATA = d));
+  return snapPromise;
+}
+// 실시간 호출이 실패하면 저장된 시세로 대신합니다.
+function usedSaved() { if (SNAPDATA) $('mode').textContent = '얍카 연결이 원활하지 않아 저장된 시세(' + SNAPDATA.generated + ' 기준, 최근 ' + SNAPDATA.day + '일)로 계산 중'; }
+async function savedPrice(x) {
+  const sd = await loadSnap(), p = sd && sd.prices[x];
+  if (!p) return { id: x, status: 'error' };
+  usedSaved();
+  return { ...p, saved: true };
+}
 async function getPrice(id) {
   const key = id + ':' + $('day').value;
   if (!priceCache[key]) priceCache[key] = api.price(id).catch((e) => ({ id, status: 'error', error: e.message }));
@@ -263,7 +279,7 @@ function compute(recipe) {
 function srcText(u) {
   if (u.src === 'manual') return '<span class="src manual">직접 입력 · <a data-reset>시세로</a></span>';
   if (u.src === 'loading') return '<span class="src">시세 불러오는 중</span>';
-  if (u.src === 'market') return '<span class="src">' + esc(u.p.trades) + '건 거래 · 최근 ' + esc(u.p.lastDate || '') + '</span>';
+  if (u.src === 'market') return '<span class="src">' + (u.p.saved ? '저장된 시세(' + (SNAPDATA ? SNAPDATA.day : 7) + '일) · ' : '') + esc(u.p.trades) + '건 거래 · 최근 ' + esc(u.p.lastDate || '') + '</span>';
   if (u.src === 'maintenance') return '<span class="src warn">시세 갱신 시간 · 직접 입력</span>';
   if (u.src === 'error') return '<span class="src warn">시세 오류 · 직접 입력</span>';
   return '<span class="src warn">거래 기록 없음 · 직접 입력</span>';
@@ -327,7 +343,14 @@ async function open(id, push) {
   if (push === true && state.item) state.stack.push({ id: state.item.id, name: state.item.name, recipe: state.recipe });
   $('view').innerHTML = '<div class="card empty">불러오는 중…</div>';
   try {
-    const item = await api.item(id);
+    let item;
+    try { item = await api.item(id); }
+    catch (e) {
+      if (SNAP) throw e;
+      const sd = await loadSnap();
+      if (!sd || !sd.items[id]) throw new Error('얍카에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      item = { id, ...sd.items[id] }; usedSaved();
+    }
     if (!item) throw new Error('등록된 아이템 정보가 없습니다.');
     state.item = item; state.recipe = push === 'back' ? state.recipe : 0;
     if (!push) state.stack = [];
@@ -344,7 +367,7 @@ async function open(id, push) {
       const day = $('day').value, need = [...ids].filter((x) => !priceCache[x + ':' + day]);
       if (need.length) {
         const batch = liveApi.get('/api/yapcar?op=prices&day=' + day + '&ids=' + need.join(',')).catch((e) => ({ _err: e.message }));
-        need.forEach((x) => { priceCache[x + ':' + day] = batch.then((m) => m[x] || { id: x, status: 'error', error: m._err || '' }); });
+        need.forEach((x) => { priceCache[x + ':' + day] = batch.then((m) => (m[x] && m[x].status !== 'error' && m[x].status !== 'maintenance' ? m[x] : savedPrice(x))); });
       }
     }
     await Promise.all([...ids].map(async (x) => { state.prices[x] = await getPrice(x); if (state.item === item) render(); }));
@@ -420,35 +443,33 @@ $('day').addEventListener('change', () => { if (state.item) { state.prices = {};
 
 // server.js로 열었으면 실시간 시세, 파일을 그냥 열었거나 미리보기면 저장된 시세를 씁니다.
 async function boot() {
-  let live = false;
+  // 서버(server.js 또는 오땡뭐 사이트)가 있으면 실시간 + 실패 시 저장된 시세, 없으면(미리보기·파일) 저장된 시세만 씁니다.
+  let live = false, hasApi = false;
   if (/^https?:$/.test(location.protocol)) {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 4000);
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
       const r = await fetch('/api/yapcar?op=suggest&q=%EB%B9%B5', { signal: ctl.signal }); clearTimeout(tm);
-      live = r.ok && Array.isArray(await r.json());
+      hasApi = /json/.test(r.headers.get('content-type') || '');
+      live = r.ok && hasApi && Array.isArray(await r.json());
     } catch (e) { live = false; }
   }
-  // 저장된 시세가 페이지 안에 없으면 옆의 snapshot.js를 찾아 봅니다(오땡뭐 사이트용).
-  if (!live && !SNAPDATA) {
-    $('view').innerHTML = '<div class="card empty">저장된 시세를 불러오는 중…</div>';
-    await new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'snapshot.js'; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
-    SNAPDATA = window.YAPCAR_SNAPSHOT || null;
-  }
-  if (live) {
-    // 아이콘 주소표: 사이트의 icons.json (없으면 서버에 물어봄)
+  if (hasApi) {
+    // 아이콘 주소표: icons.json (없으면 서버에 물어봄)
     try { const r = await fetch('icons.json'); if (r.ok) { const m = await r.json(); for (const k in m) state.icons[k] = 'https://www.yapcar.co.kr/data/iteminfo/' + m[k]; } } catch (e) {}
-  }
-  if (!live && SNAPDATA) {
+    $('mode').textContent = '실시간 시세';
+    if (!live) { await loadSnap(); usedSaved(); }
+  } else {
+    if (!SNAPDATA) { $('view').innerHTML = '<div class="card empty">저장된 시세를 불러오는 중…</div>'; await loadSnap(); }
+    if (!SNAPDATA) {
+      $('view').innerHTML = '<div class="card empty">시세를 불러올 서버가 꺼져 있어요. 이 폴더에서 <b>node server.js</b>를 실행한 뒤 http://localhost:3000 으로 열어 주세요.</div>';
+      return;
+    }
     SNAP = SNAPDATA; api = snapApi;
     if (SNAP.sprite) document.documentElement.style.setProperty('--sprite', 'url(' + SNAP.sprite + ')');
-    $('day').disabled = true; $('day').title = '저장된 시세는 ' + SNAP.day + '일 기준입니다.'; $('day').value = String(SNAP.day);
+    $('day').disabled = true; $('day').title = '저장된 시세는 최근 ' + SNAP.day + '일 기준입니다.'; $('day').value = String(SNAP.day);
+    $('mode').textContent = '저장된 시세 (' + SNAP.generated + ' 기준, 최근 ' + SNAP.day + '일)';
   }
-  $('mode').textContent = SNAP ? '저장된 시세 (' + SNAP.generated + ' 기준)' : live ? '실시간 시세' : '';
   drawRecent();
-  if (!live && !SNAP) {
-    $('view').innerHTML = '<div class="card empty">시세를 불러올 서버가 꺼져 있어요. 이 폴더에서 <b>node server.js</b>를 실행한 뒤 http://localhost:3000 으로 열어 주세요.</div>';
-    return;
-  }
   if (state.recent.length) open(state.recent[0].id, false);
   else { $('q').value = 'UFO마차'; open(1477, false); }
 }

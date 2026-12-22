@@ -28,19 +28,21 @@ class YapSession {
       if (i > 0) this.cookies[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
     }
   }
-  async refresh() {
-    // 얍카가 잠시 요청을 막으면 토큰 없는 페이지가 와서, 조금 쉬었다가 두 번 더 시도합니다.
-    let m = null, status = 0;
-    for (let attempt = 0; attempt < 3 && !m; attempt++) {
-      if (attempt) await sleep(1200 * attempt);
-      const res = await fetch(this.page, { headers: { 'User-Agent': UA, Cookie: this.cookieHeader() } });
-      this.saveCookies(res);
-      status = res.status;
-      m = /g5_ajax_token = "([^"]+)"/.exec(await res.text());
+  // 토큰·쿠키는 Redis에 15분 보관해 서버 함수 여러 개가 같이 씁니다(얍카 페이지를 매번 열지 않게).
+  async refresh(force) {
+    const key = "yapcar:sess:" + this.page;
+    if (!force) {
+      const saved = await kv.get(key);
+      if (saved && saved.token) { this.token = saved.token; this.cookies = saved.cookies || {}; this.tokenAt = Date.now(); return; }
     }
-    if (!m) throw new Error('얍카 페이지에서 토큰을 찾지 못했습니다 (응답 ' + status + ').');
+    await guard();
+    const res = await fetch(this.page, { headers: { "User-Agent": UA, Cookie: this.cookieHeader() } });
+    this.saveCookies(res);
+    const m = /g5_ajax_token = "([^"]+)"/.exec(await res.text());
+    if (!m) { await block(res.status); throw new Error("얍카 페이지에서 토큰을 찾지 못했습니다 (응답 " + res.status + ")."); }
     this.token = m[1];
     this.tokenAt = Date.now();
+    await kv.set(key, { token: this.token, cookies: this.cookies }, 900);
   }
   // 요청을 한 줄로 세워 얍카 서버에 몰리지 않게 합니다.
   post(data) {
@@ -50,8 +52,9 @@ class YapSession {
     return p;
   }
   async _post(data) {
-    if (!this.token || Date.now() - this.tokenAt > 20 * 60 * 1000) await this.refresh();
-    for (let attempt = 0; attempt < 5; attempt++) {
+    if (!this.token || Date.now() - this.tokenAt > 10 * 60 * 1000) await this.refresh();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await guard();
       const res = await fetch(this.ajax, {
         method: 'POST',
         headers: {
@@ -65,8 +68,8 @@ class YapSession {
         body: new URLSearchParams(data).toString(),
       });
       this.saveCookies(res);
-      if (res.status === 403) { await this.refresh(); continue; }
-      if (res.status === 429 || res.status === 503) { await sleep(1500 * (attempt + 1)); continue; }
+      if (res.status === 403) { await this.refresh(true); continue; }
+      if (res.status === 429 || res.status === 503) { if (attempt) await block(res.status); await sleep(1500); continue; }
       if (!res.ok) throw new Error('얍카 서버 응답 ' + res.status);
       return res.json();
     }
@@ -78,13 +81,41 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const archive = new YapSession('/page/archive/item.php', '/page/archive/ajax/item.archive.ajax.php');
 const market = new YapSession('/page/Guide/info_marketvalue.php', '/page/Guide/ajax/info_marketvalue.ajax.php');
 
-// ---------- 캐시 ----------
+// ---------- 캐시 (함수 안 메모리 + Upstash Redis) ----------
+// Redis가 연결돼 있지 않으면 메모리 캐시만 씁니다.
+const KV_URL = process.env.KV_REST_API_URL || process.env.REDIS_REST_URL;
+const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.REDIS_REST_TOKEN;
+const kv = {
+  async cmd(args) {
+    if (!KV_URL || !KV_TOKEN) return null;
+    try {
+      const r = await fetch(KV_URL, { method: "POST", headers: { Authorization: `Bearer ${KV_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+      return r.ok ? (await r.json()).result : null;
+    } catch { return null; }
+  },
+  async get(key) { const v = await this.cmd(["GET", key]); try { return v ? JSON.parse(v) : null; } catch { return null; } },
+  set(key, value, sec) { return this.cmd(["SET", key, JSON.stringify(value), "EX", String(Math.max(1, Math.round(sec)))]); },
+};
+// 얍카가 이 서버를 막으면(403·429) 10분 동안 얍카를 부르지 않고 바로 실패해서, 화면이 저장된 시세로 넘어가게 합니다.
+let blockedUntil = 0;
+async function block(status) {
+  blockedUntil = Date.now() + 10 * 60e3;
+  await kv.set("yapcar:block", { status, at: Date.now() }, 600);
+}
+async function guard() {
+  if (Date.now() < blockedUntil) throw new Error("얍카가 잠시 요청을 막고 있어요.");
+  const b = await kv.get("yapcar:block");
+  if (b) { blockedUntil = b.at + 10 * 60e3; throw new Error("얍카가 잠시 요청을 막고 있어요."); }
+}
 const cache = new Map();
 async function cached(key, ttlMs, fn) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value;
+  const saved = await kv.get("yapcar:c:" + key);
+  if (saved != null) { cache.set(key, { at: Date.now(), value: saved }); return saved; }
   const value = await fn();
   cache.set(key, { at: Date.now(), value });
+  if (value != null && !value.msgcode) await kv.set("yapcar:c:" + key, value, ttlMs / 1000);
   return value;
 }
 

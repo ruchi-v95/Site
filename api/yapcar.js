@@ -15,7 +15,9 @@ class YapSession {
     this.cookies = {};
     this.token = null;
     this.tokenAt = 0;
-    this.queue = Promise.resolve();
+    this.busy = 0;
+    this.waiting = [];
+    this.refreshing = null;
   }
   cookieHeader() {
     return Object.entries(this.cookies).map(([k, v]) => k + '=' + v).join('; ');
@@ -45,11 +47,18 @@ class YapSession {
     await kv.set(key, { token: this.token, cookies: this.cookies }, 900);
   }
   // 요청을 한 줄로 세워 얍카 서버에 몰리지 않게 합니다.
-  post(data) {
-    const run = () => this._post(data);
-    const p = this.queue.then(run, run);
-    this.queue = p.catch(() => {});
-    return p;
+  // 동시에 3개까지만 보냅니다.
+  async post(data) {
+    while (this.busy >= 3) await new Promise((r) => this.waiting.push(r));
+    this.busy++;
+    try {
+      if (!this.token) { this.refreshing = this.refreshing || this.refresh().finally(() => { this.refreshing = null; }); await this.refreshing; }
+      return await this._post(data);
+    } finally {
+      this.busy--;
+      const next = this.waiting.shift();
+      if (next) next();
+    }
   }
   async _post(data) {
     if (!this.token || Date.now() - this.tokenAt > 10 * 60 * 1000) await this.refresh();
@@ -290,10 +299,10 @@ export default async function handler(req, res) {
       const ids = [...new Set(String(req.query.ids || "").split(",").map(Number).filter(Boolean))].slice(0, 80);
       const out = {};
       let maint = false;
-      for (const id of ids) {
+      await Promise.all(ids.map(async (id) => {
         try { out[id] = await getPrice(id, day); if (out[id].status === "maintenance") maint = true; }
         catch (err) { out[id] = { id, day, status: "error", error: err.message }; }
-      }
+      }));
       if (maint || Object.values(out).some((p) => p.status === "error")) return res.status(200).json(out); // 오류·갱신 시간은 캐시하지 않음
       return ok(out);
     }

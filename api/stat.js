@@ -17,6 +17,7 @@ const EVENTS = new Set([
   "play_pick",   // 오늘 뭐하지: 놀거리 뽑기
   "play_share",  // 오늘 뭐하지: 놀거리 공유하기
   "theme_light", "theme_dark", "theme_auto", // 화면 모드 버튼
+  "card_guide",  // 추천 카드에서 재료별 제철 글 열기
   "game",        // 게임 열기
   "from_share",  // 공유 글의 링크로 들어옴
   "from_vote",   // 투표 화면에서 들어옴
